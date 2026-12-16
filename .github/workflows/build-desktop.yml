@@ -1,0 +1,109 @@
+name: Build Solarus Launcher (zh-CN) Desktop
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkgconf \
+            libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev \
+            libglm-dev libluajit-5.1-dev libphysfs-dev \
+            libopenal-dev libvorbis-dev libmodplug-dev \
+            qt6-base-dev qt6-base-dev-tools qt6-tools-dev \
+            qt6-l10n-tools libqt6svg6-dev
+
+      - name: Clone solarus v2.1.4 and apply patch
+        run: |
+          git clone --depth=1 -b v2.1.4 https://gitlab.com/solarus-games/solarus.git solarus
+          cd solarus
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git am ../desktop/patches/0001-*.patch
+
+      - name: Build Solarus Launcher (Linux)
+        run: |
+          cd solarus/launcher
+          cmake --preset linux
+          cmake --build --preset linux
+
+      - name: Package Linux tar.gz
+        run: |
+          mkdir -p dist/solarus-launcher-v2.1.4-linux-x64
+          cp solarus/launcher/build/solarus-launcher dist/solarus-launcher-v2.1.4-linux-x64/
+          if [ -f solarus/launcher/build/_deps/solarus-build/solarus-run ]; then
+            cp solarus/launcher/build/_deps/solarus-build/solarus-run dist/solarus-launcher-v2.1.4-linux-x64/
+          fi
+          tar -czvf solarus-launcher-v2.1.4-linux-x64.tar.gz -C dist solarus-launcher-v2.1.4-linux-x64
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-v2.1.4-linux-x64
+          path: solarus-launcher-v2.1.4-linux-x64.tar.gz
+
+      - name: Publish Linux build to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
+          files: solarus-launcher-v2.1.4-linux-x64.tar.gz
+          make_latest: true
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew install cmake ninja sdl2 sdl2_image sdl2_ttf luajit lua@5.1 libvorbis libmodplug physfs glm openal-soft qt@6
+
+      - name: Clone solarus v2.1.4 and apply patch
+        run: |
+          git clone --depth=1 -b v2.1.4 https://gitlab.com/solarus-games/solarus.git solarus
+          cd solarus
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git am ../desktop/patches/0001-*.patch
+
+      - name: Build & Package Solarus Launcher (macOS DMG)
+        run: |
+          cd solarus/launcher
+          cmake --preset macos -DSOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED=OFF
+          cmake --build --preset macos
+          cpack --preset macos
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-v2.1.4-macos
+          path: solarus/launcher/build/*.dmg
+
+      - name: Publish macOS DMG to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
+          files: solarus/launcher/build/*.dmg
+          make_latest: true
