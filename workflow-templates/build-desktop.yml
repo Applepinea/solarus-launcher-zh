@@ -1,4 +1,4 @@
-name: Build Solarus Launcher (zh-CN) Linux
+name: Build Solarus Launcher (zh-CN) Desktop
 
 on:
   push:
@@ -15,49 +15,115 @@ permissions:
   contents: write
 
 jobs:
-  build-linux:
+  prepare-qm:
     runs-on: ubuntu-24.04
-    container:
-      image: registry.gitlab.com/solarus-games/solarus-devops/linux-build-env:20250217
     steps:
-      - name: Checkout patch repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Clone solarus v2.1.4 and apply patch
+      - name: Install Qt lrelease
         run: |
-          git clone --depth=1 -b v2.1.4 https://gitlab.com/solarus-games/solarus.git solarus
-          cd solarus
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git am ../desktop/patches/0001-*.patch
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qttools5-dev-tools
 
-      - name: Build Solarus Launcher (Linux)
+      - name: Extract zh_CN.ts and compile to .qm
         run: |
-          cd solarus/launcher
-          GEN_ARG=""
-          if command -v ninja >/dev/null 2>&1; then GEN_ARG="-G Ninja"; fi
-          cmake -B build $GEN_ARG -DSOLARUS_FETCHCONTENT=ON -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --target solarus-launcher -j"$(nproc)"
+          python3 - << 'EOF'
+          p = open("desktop/patches/0001-Add-Simplified-Chinese-zh_CN-translation-to-solarus-launcher.patch", encoding="utf-8").read()
+          ts = "\n".join(
+              line[1:]
+              for line in p.split("+++ b/launcher/i18n/solarus-launcher_zh_CN.ts\n")[1]
+              .split("diff --git")[0]
+              .splitlines()[1:]
+          )
+          open("solarus-launcher_zh_CN.ts", "w", encoding="utf-8").write(ts)
+          EOF
+          lrelease solarus-launcher_zh_CN.ts -qm solarus-launcher_zh_CN.qm
 
-      - name: Package Linux tar.gz
+      - name: Upload compiled QM
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-zh-cn-qm
+          path: solarus-launcher_zh_CN.qm
+
+  repack-linux:
+    needs: prepare-qm
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled QM
+        uses: actions/download-artifact@v4
+        with:
+          name: solarus-launcher-zh-cn-qm
+
+      - name: Download, patch, and repackage Linux AppImage
         run: |
-          mkdir -p dist/solarus-launcher-v2.1.4-linux-x64
-          cp solarus/launcher/build/solarus-launcher dist/solarus-launcher-v2.1.4-linux-x64/
-          if [ -f solarus/launcher/build/_deps/solarus-build/solarus-run ]; then
-            cp solarus/launcher/build/_deps/solarus-build/solarus-run dist/solarus-launcher-v2.1.4-linux-x64/
-          fi
-          tar -czvf solarus-launcher-v2.1.4-linux-x64.tar.gz -C dist solarus-launcher-v2.1.4-linux-x64
+          curl -fsSL "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-linux-x64.tar.gz" -o linux.tar.gz
+          tar -xzf linux.tar.gz
+          chmod +x solarus-launcher-v2.1.4-linux-x64.AppImage
+          ./solarus-launcher-v2.1.4-linux-x64.AppImage --appimage-extract
+          python3 desktop/scripts/patch_launcher_qm.py squashfs-root/usr/bin/solarus-launcher solarus-launcher_zh_CN.qm
+          curl -fsSL "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage" -o appimagetool
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run squashfs-root solarus-launcher-v2.1.4-zh_CN-linux-x64.AppImage
+          tar -czvf solarus-launcher-v2.1.4-zh_CN-linux-x64.tar.gz solarus-launcher-v2.1.4-zh_CN-linux-x64.AppImage
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: solarus-launcher-v2.1.4-linux-x64
-          path: solarus-launcher-v2.1.4-linux-x64.tar.gz
+          name: solarus-launcher-v2.1.4-zh_CN-linux-x64
+          path: solarus-launcher-v2.1.4-zh_CN-linux-x64.tar.gz
 
-      - name: Publish Linux build to GitHub Release
+      - name: Publish Linux package to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
           name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
-          files: solarus-launcher-v2.1.4-linux-x64.tar.gz
+          files: solarus-launcher-v2.1.4-zh_CN-linux-x64.tar.gz
+          make_latest: true
+
+  repack-macos:
+    needs: prepare-qm
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled QM
+        uses: actions/download-artifact@v4
+        with:
+          name: solarus-launcher-zh-cn-qm
+
+      - name: Download, patch, re-sign, and repackage macOS DMGs
+        run: |
+          for ARCH in arm64 x64; do
+            curl -fsSL "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-${ARCH}.dmg" -o "orig-${ARCH}.dmg"
+            MNT=$(mktemp -d)
+            hdiutil attach "orig-${ARCH}.dmg" -nobrowse -readonly -mountpoint "$MNT"
+            WORK=$(mktemp -d)
+            cp -R "$MNT"/*.app "$WORK/"
+            hdiutil detach "$MNT"
+            APP_PATH=$(find "$WORK" -maxdepth 1 -name "*.app" | head -n 1)
+            BIN_PATH=$(find "$APP_PATH/Contents/MacOS" -type f | head -n 1)
+            python3 desktop/scripts/patch_launcher_qm.py "$BIN_PATH" solarus-launcher_zh_CN.qm
+            codesign --force --deep --sign - "$APP_PATH"
+            ln -s /Applications "$WORK/Applications"
+            hdiutil create -volname "Solarus Launcher v2.1.4 zh-CN" -srcfolder "$WORK" -ov -format UDZO "solarus-launcher-v2.1.4-zh_CN-macos-${ARCH}.dmg"
+            rm -rf "$MNT" "$WORK" "orig-${ARCH}.dmg"
+          done
+
+      - name: Upload macOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-v2.1.4-zh_CN-macos
+          path: solarus-launcher-v2.1.4-zh_CN-macos-*.dmg
+
+      - name: Publish macOS DMGs to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
+          files: solarus-launcher-v2.1.4-zh_CN-macos-*.dmg
           make_latest: true
