@@ -1,15 +1,20 @@
-# salorus-android-zh
+# solarus-launcher-zh
 
-基于官方 [solarus-android](https://gitlab.com/solarus-games/solarus-android)（`dev` 分支）的简体中文汉化自动构建仓库。
+Solarus 简体中文汉化版发布仓库，提供 **Android** 与 **Windows** 双端安装包与补丁。
 
-## 包含的文件
-- `patches/0001-Add-Simplified-Chinese-zh-CN-translation-of-the-laun.patch`：新增 `values-zh-rCN/strings.xml`（151 条界面文本简体中文翻译）。
-- `patches/0002-Move-hard-coded-UI-messages-to-string-resources.patch`：将 5 处硬编码英文提示提取到字符串资源并补充多语言翻译。
-- `workflow-templates/build-apk.yml`：GitHub Actions 自动构建工作流模板。
+## 下载使用
 
-## 启用自动构建并获取 APK
-由于 GitHub 第三方授权令牌默认不带 `workflow` 权限，无法直接写入 `.github/workflows/` 目录，你只需在网页端一步启用：
-1. 在本仓库中点击 **Add file -> Create new file**，路径填 `.github/workflows/build-apk.yml`。
-2. 将 `workflow-templates/build-apk.yml` 的内容复制粘贴进去并提交（Commit）。
-3. 提交后会自动触发 **Actions -> Build Solarus Android (zh-CN) APK**。
-4. 构建完成后，在运行记录页底部的 **Artifacts** 中下载 `solarus-android-zh-debug-apk` 解压即可安装。
+前往本仓库的 **[Releases](https://github.com/Applepinea/solarus-launcher-zh/releases)** 页面下载对应平台的安装包：
+
+- **Android**：下载 `.apk` 文件直接安装（基于官方 [`solarus-android`](https://gitlab.com/solarus-games/solarus-android) `dev` 分支自动构建）。
+- **Windows**：下载 `solarus-v2.1.4-zh_CN-patch.zip`，解压后覆盖到官方原版 `solarus-v2.1.4-windows-x64` 根目录即可（内含启动器与编辑器重校汉化及字体优化脚本）。
+
+## 仓库内容
+
+- `patches/0001-Add-Simplified-Chinese-zh-CN-translation-of-the-laun.patch`：Android 启动器简体中文界面翻译（`values-zh-rCN/strings.xml`）。
+- `patches/0002-Move-hard-coded-UI-messages-to-string-resources.patch`：提取 Android 端 5 处硬编码提示至字符串资源并补充多语言翻译。
+- `.github/workflows/build-apk.yml`：GitHub Actions 自动构建工作流，拉取官方 `solarus-android` 源码、应用补丁并将 `.apk` 自动发布到 Releases。
+
+## 自动构建与发布
+
+推送到 `main` 分支、创建 `v*` 标签（如 `v2.1.4-zh.1`）或在 Actions 页面手动触发工作流，都会自动构建 Android APK 并发布到对应的 GitHub Release。
