@@ -1,0 +1,564 @@
+From aeb134b5cbf2909dd4e23578b0155e0d6b7bba2e Mon Sep 17 00:00:00 2001
+From: Builder <builder@local>
+Date: Wed, 16 Dec 2026 08:17:33 +0000
+Subject: [PATCH] Add Simplified Chinese (zh_CN) translation to
+ solarus-launcher
+
+---
+ launcher/cmake/addTarget.cmake          |   5 +-
+ launcher/i18n/solarus-launcher_zh_CN.ts | 491 ++++++++++++++++++++++++
+ launcher/sources/Common.cpp             |   4 +
+ 3 files changed, 498 insertions(+), 2 deletions(-)
+ create mode 100644 launcher/i18n/solarus-launcher_zh_CN.ts
+
+diff --git a/launcher/cmake/addTarget.cmake b/launcher/cmake/addTarget.cmake
+index 434f12b..fcbd57a 100644
+--- a/launcher/cmake/addTarget.cmake
++++ b/launcher/cmake/addTarget.cmake
+@@ -3,7 +3,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
+   qt_standard_project_setup()
+ else()
+   qt_standard_project_setup(
+-    I18N_TRANSLATED_LANGUAGES en_US fr_FR pt_BR de_DE es_ES
++    I18N_TRANSLATED_LANGUAGES en_US fr_FR pt_BR de_DE es_ES zh_CN
+     I18N_SOURCE_LANGUAGE en_US
+   )
+ endif()
+@@ -38,7 +38,7 @@ qt_add_resources(${PROJECT_NAME} "resources"
+     # resources/flags/pt.svg
+     resources/flags/pt_BR.svg
+     # resources/flags/ru.svg
+-    # resources/flags/zh.svg
++    resources/flags/zh.svg
+     resources/app_icon/solarus_launcher_icon_16.png
+     resources/app_icon/solarus_launcher_icon_20.png
+     resources/app_icon/solarus_launcher_icon_32.png
+@@ -71,6 +71,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
+       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_pt_BR.ts
+       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_de_DE.ts
+       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_es_ES.ts
++      ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_zh_CN.ts
+   )
+ else()
+   qt_add_translations(${PROJECT_NAME}
+diff --git a/launcher/i18n/solarus-launcher_zh_CN.ts b/launcher/i18n/solarus-launcher_zh_CN.ts
+new file mode 100644
+index 0000000..6bc834e
+--- /dev/null
++++ b/launcher/i18n/solarus-launcher_zh_CN.ts
+@@ -0,0 +1,491 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1" language="zh_CN">
++<context>
++    <name>QObject</name>
++    <message>
++        <source>OK</source>
++        <translation>确定</translation>
++    </message>
++    <message>
++        <source>Yes</source>
++        <translation>是</translation>
++    </message>
++    <message>
++        <source>Cancel</source>
++        <translation>取消</translation>
++    </message>
++</context>
++<context>
++    <name>QShortcut</name>
++    <message>
++        <source>Up</source>
++        <translation>上</translation>
++    </message>
++    <message>
++        <source>Down</source>
++        <translation>下</translation>
++    </message>
++    <message>
++        <source>Left</source>
++        <translation>左</translation>
++    </message>
++    <message>
++        <source>Right</source>
++        <translation>右</translation>
++    </message>
++</context>
++<context>
++    <name>SolarusLauncher</name>
++    <message>
++        <source>Age</source>
++        <translation>适龄分级</translation>
++    </message>
++    <message>
++        <source>All</source>
++        <translation>全部</translation>
++    </message>
++    <message>
++        <source>Copy</source>
++        <translation>复制</translation>
++    </message>
++    <message>
++        <source>Dark</source>
++        <translation>深色</translation>
++    </message>
++    <message>
++        <source>File</source>
++        <translation>文件</translation>
++    </message>
++    <message>
++        <source>Help</source>
++        <translation>帮助</translation>
++    </message>
++    <message>
++        <source>Play</source>
++        <translation>开始游戏</translation>
++    </message>
++    <message>
++        <source>Quit</source>
++        <translation>退出</translation>
++    </message>
++    <message>
++        <source>Stop</source>
++        <translation>停止</translation>
++    </message>
++    <message>
++        <source>View</source>
++        <translation>视图</translation>
++    </message>
++    <message>
++        <source>Clear</source>
++        <translation>清空</translation>
++    </message>
++    <message>
++        <source>Close</source>
++        <translation>关闭</translation>
++    </message>
++    <message>
++        <source>Light</source>
++        <translation>浅色</translation>
++    </message>
++    <message>
++        <source>Mouse</source>
++        <translation>鼠标</translation>
++    </message>
++    <message>
++        <source>Other</source>
++        <translation>其他</translation>
++    </message>
++    <message>
++        <source>Quest</source>
++        <translation>游戏</translation>
++    </message>
++    <message>
++        <source>Reset</source>
++        <translation>重置</translation>
++    </message>
++    <message>
++        <source>Theme</source>
++        <translation>主题</translation>
++    </message>
++    <message>
++        <source>Title</source>
++        <translation>标题</translation>
++    </message>
++    <message numerus="yes">
++        <source>%n Quest(s) added</source>
++        <translation>
++            <numerusform>已添加 %n 款游戏</numerusform>
++        </translation>
++    </message>
++    <message>
++        <source>Show/Hide Quest Information</source>
++        <translation>显示/隐藏游戏信息</translation>
++    </message>
++    <message>
++        <source>Suspend Quest when unfocused</source>
++        <translation>窗口失焦时暂停游戏</translation>
++    </message>
++    <message>
++        <source>Save To File…</source>
++        <translation>保存到文件…</translation>
++    </message>
++    <message>
++        <source>Ask before removing a quest</source>
++        <translation>移除游戏前询问</translation>
++    </message>
++    <message>
++        <source>Check for Updates</source>
++        <translation>检查更新</translation>
++    </message>
++    <message>
++        <source>Plays the quest audio.</source>
++        <translation>播放游戏音频。</translation>
++    </message>
++    <message>
++        <source>Add Quest Folder</source>
++        <translation>添加游戏文件夹</translation>
++    </message>
++    <message>
++        <source>The quest process timed out.</source>
++        <translation>游戏进程响应超时。</translation>
++    </message>
++    <message>
++        <source>Do you want to remove this Solarus Quest?</source>
++        <translation>确定要移除这款 Solarus 游戏吗？</translation>
++    </message>
++    <message>
++        <source>Failed to check for updates. Error code: %1</source>
++        <translation>检查更新失败。错误代码：%1</translation>
++    </message>
++    <message>
++        <source>Stop Quest</source>
++        <translation>停止游戏</translation>
++    </message>
++    <message>
++        <source>Playing:</source>
++        <translation>正在运行：</translation>
++    </message>
++    <message>
++        <source>Remove Quest</source>
++        <translation>移除游戏</translation>
++    </message>
++    <message>
++        <source>License</source>
++        <translation>许可证</translation>
++    </message>
++    <message>
++        <source>Open Containing Folder</source>
++        <translation>打开所在文件夹</translation>
++    </message>
++    <message>
++        <source>Show/Hide Quest Console</source>
++        <translation>显示/隐藏游戏控制台</translation>
++    </message>
++    <message>
++        <source>You have %1, %2 is available.</source>
++        <translation>当前版本为 %1，最新版本 %2 已发布。</translation>
++    </message>
++    <message>
++        <source>Quests are only removed from the app&apos;s index, not from disk.</source>
++        <translation>仅从启动器列表中移除游戏，不会删除本地文件。</translation>
++    </message>
++    <message>
++        <source>Start the quest as full screen.</source>
++        <translation>以全屏模式启动游戏。</translation>
++    </message>
++    <message>
++        <source>Solarus Quests</source>
++        <translation>Solarus 游戏</translation>
++    </message>
++    <message>
++        <source>Unknown error.</source>
++        <translation>未知错误。</translation>
++    </message>
++    <message>
++        <source>Close console</source>
++        <translation>关闭控制台</translation>
++    </message>
++    <message>
++        <source>Clear console</source>
++        <translation>清空控制台</translation>
++    </message>
++    <message>
++        <source>All rights reserved.</source>
++        <translation>保留所有权利。</translation>
++    </message>
++    <message>
++        <source>Genres</source>
++        <translation>类型</translation>
++    </message>
++    <message>
++        <source>Languages</source>
++        <translation>支持语言</translation>
++    </message>
++    <message>
++        <source>Audio Enabled</source>
++        <translation>启用音频</translation>
++    </message>
++    <message>
++        <source>Add Folder…</source>
++        <translation>添加文件夹…</translation>
++    </message>
++    <message>
++        <source>Joypad</source>
++        <translation>手柄</translation>
++    </message>
++    <message>
++        <source>Change the app&apos;s look. No need to restart.</source>
++        <translation>切换界面外观，无需重启。</translation>
++    </message>
++    <message>
++        <source>The quest process crashed.</source>
++        <translation>游戏进程已崩溃。</translation>
++    </message>
++    <message>
++        <source>A graphical user interface to launch and manage Solarus quests.</source>
++        <translation>用于管理和启动 Solarus 引擎游戏的图形化启动器。</translation>
++    </message>
++    <message>
++        <source>Quests</source>
++        <translation>游戏库</translation>
++    </message>
++    <message>
++        <source>Full Screen</source>
++        <translation>全屏</translation>
++    </message>
++    <message>
++        <source>Very useful to spot bugs.</source>
++        <translation>有助于排查游戏运行错误。</translation>
++    </message>
++    <message>
++        <source>Displays detailed information about the selected Quest.</source>
++        <translation>显示所选游戏的详细信息。</translation>
++    </message>
++    <message>
++        <source>Add Quest</source>
++        <translation>添加游戏</translation>
++    </message>
++    <message>
++        <source>Controls</source>
++        <translation>控制</translation>
++    </message>
++    <message>
++        <source>Players</source>
++        <translation>玩家人数</translation>
++    </message>
++    <message>
++        <source>Playing</source>
++        <translation>运行中</translation>
++    </message>
++    <message>
++        <source>The process had a read error.</source>
++        <translation>进程发生读取错误。</translation>
++    </message>
++    <message>
++        <source>No Quest added</source>
++        <translation>尚未添加游戏</translation>
++    </message>
++    <message>
++        <source>Latest Update</source>
++        <translation>最近更新</translation>
++    </message>
++    <message>
++        <source>Reset to factory defaults.</source>
++        <translation>恢复默认设置。</translation>
++    </message>
++    <message>
++        <source>You need to restart the launcher to apply the changes.</source>
++        <translation>需要重启启动器以应用更改。</translation>
++    </message>
++    <message>
++        <source>Show Quest Information</source>
++        <translation>显示游戏信息</translation>
++    </message>
++    <message>
++        <source>The process failed to start.</source>
++        <translation>进程启动失败。</translation>
++    </message>
++    <message>
++        <source>An error occurred while running the quest</source>
++        <translation>运行游戏时发生错误</translation>
++    </message>
++    <message>
++        <source>Language</source>
++        <translation>界面语言</translation>
++    </message>
++    <message>
++        <source>Show Quest Information Panel</source>
++        <translation>显示游戏信息面板</translation>
++    </message>
++    <message>
++        <source>Search…</source>
++        <translation>搜索游戏…</translation>
++    </message>
++    <message>
++        <source>Enable this if your machine doesn&apos;t support OpenGL.</source>
++        <translation>如果您的电脑不支持 OpenGL，请启用此项。</translation>
++    </message>
++    <message>
++        <source>Authors</source>
++        <translation>作者</translation>
++    </message>
++    <message>
++        <source>Restart now</source>
++        <translation>立即重启</translation>
++    </message>
++    <message>
++        <source>Source Code</source>
++        <translation>源代码</translation>
++    </message>
++    <message>
++        <source>The process had a write error.</source>
++        <translation>进程发生写入错误。</translation>
++    </message>
++    <message>
++        <source>About %1</source>
++        <translation>关于 %1</translation>
++    </message>
++    <message>
++        <source>About…</source>
++        <translation>关于…</translation>
++    </message>
++    <message>
++        <source>No Update Available</source>
++        <translation>已是最新版本</translation>
++    </message>
++    <message>
++        <source>Contact</source>
++        <translation>联系方式</translation>
++    </message>
++    <message>
++        <source>Drop Files Here</source>
++        <translation>将文件拖放到此处</translation>
++    </message>
++    <message>
++        <source>Stop Currently Running Quest</source>
++        <translation>停止当前运行的游戏</translation>
++    </message>
++    <message>
++        <source>Play Quest</source>
++        <translation>启动游戏</translation>
++    </message>
++    <message>
++        <source>An unknown error occurred to the quest process.</source>
++        <translation>游戏进程发生未知错误。</translation>
++    </message>
++    <message>
++        <source>Restricted</source>
++        <translation>限制级</translation>
++    </message>
++    <message>
++        <source>Select All</source>
++        <translation>全选</translation>
++    </message>
++    <message>
++        <source>The process no longer responds.</source>
++        <translation>进程无响应。</translation>
++    </message>
++    <message>
++        <source>You must restart the application for it to take this change into account.</source>
++        <translation>必须重启应用程序才能使此更改生效。</translation>
++    </message>
++    <message>
++        <source>Preferences…</source>
++        <translation>首选项…</translation>
++    </message>
++    <message>
++        <source>The quest will be removed from Solarus Launcher index, but will be kept on disk.</source>
++        <translation>该游戏将从 Solarus 启动器列表中移除，但本地文件仍会保留。</translation>
++    </message>
++    <message>
++        <source>Version</source>
++        <translation>版本</translation>
++    </message>
++    <message>
++        <source>Release Date</source>
++        <translation>发布日期</translation>
++    </message>
++    <message>
++        <source>Keyboard</source>
++        <translation>键盘</translation>
++    </message>
++    <message>
++        <source>Reload Quests</source>
++        <translation>刷新游戏列表</translation>
++    </message>
++    <message>
++        <source>Force Software Rendering</source>
++        <translation>强制软件渲染</translation>
++    </message>
++    <message>
++        <source>Warning</source>
++        <translation>警告</translation>
++    </message>
++    <message>
++        <source>Website</source>
++        <translation>官方网站</translation>
++    </message>
++    <message>
++        <source>Show Console</source>
++        <translation>显示控制台</translation>
++    </message>
++    <message>
++        <source>Solarus Version</source>
++        <translation>Solarus 引擎版本</translation>
++    </message>
++    <message>
++        <source>No Solarus Quests added yet.</source>
++        <translation>尚未添加任何 Solarus 游戏。</translation>
++    </message>
++    <message>
++        <source>Checking for updates…</source>
++        <translation>正在检查更新…</translation>
++    </message>
++    <message>
++        <source>The process crashed.</source>
++        <translation>进程已崩溃。</translation>
++    </message>
++    <message>
++        <source>Update Available</source>
++        <translation>发现新版本</translation>
++    </message>
++    <message>
++        <source>No quest playing</source>
++        <translation>当前没有运行中的游戏</translation>
++    </message>
++    <message>
++        <source>Accepts folders and Solarus Quests</source>
++        <translation>支持拖入文件夹和 Solarus 游戏包（.solarus）</translation>
++    </message>
++    <message>
++        <source>Add Quest…</source>
++        <translation>添加游戏…</translation>
++    </message>
++    <message>
++        <source>Licensed under GPL v3 and CC-BY-SA 4.0.</source>
++        <translation>基于 GPL v3 和 CC-BY-SA 4.0 协议开源。</translation>
++    </message>
++    <message>
++        <source>The quest process failed to start.</source>
++        <translation>游戏进程启动失败。</translation>
++    </message>
++    <message>
++        <source>Application</source>
++        <translation>应用程序</translation>
++    </message>
++    <message>
++        <source>Pauses the game when the window is no longer active.</source>
++        <translation>当窗口切到后台或失焦时自动暂停游戏。</translation>
++    </message>
++    <message>
++        <source>%1 Preferences</source>
++        <translation>%1 首选项</translation>
++    </message>
++    <message>
++        <source>Switch Theme</source>
++        <translation>切换主题</translation>
++    </message>
++</context>
++</TS>
++diff --git a/launcher/sources/Common.cpp b/launcher/sources/Common.cpp
+index fdac8c4..d7b8451 100644
+--- a/launcher/sources/Common.cpp
++++ b/launcher/sources/Common.cpp
+@@ -19,6 +19,9 @@ QString Common::languageName(const QString& langCode) {
+   if (langCode == "es_ES") {
+     result = "Español";
+   }
++  if (langCode == "zh_CN") {
++    result = "简体中文";
++  }
+   return result;
+ }
+ 
+@@ -30,6 +33,7 @@ QIcon Common::languageIcon(const QString& langCode) {
+     { "de_DE", "de.svg" },
+     { "pt_BR", "pt_BR.svg" },
+     { "es_ES", "es.svg" },
++    { "zh_CN", "zh.svg" },
+   };
+   const auto svgFileName = mapping.value(langCode);
+   return svgFileName.isEmpty() ? QIcon() : QIcon(flagsDirPath + svgFileName);
+-- 
+2.39.5
