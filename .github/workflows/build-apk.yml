@@ -6,6 +6,9 @@ on:
       - main
     tags:
       - 'v*'
+    paths:
+      - 'patches/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout patch repository
@@ -25,6 +28,26 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache Android NDK, CMake, and ccache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ [invalid URL]_HOME }}/ndk/30.0.16248370
+            ${{ [invalid URL]_HOME }}/cmake
+            ~/.ccache
+          key: android-ndk-ccache-${{ runner.os }}-${{ hashFiles('patches/**') }}
+          restore-keys: |
+            android-ndk-ccache-${{ runner.os }}-
+
+      - name: Install ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache
+          ccache --max-size=2G
+
       - name: Accept Android SDK licenses
         run: |
           SDKMANAGER=$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | head -n 1)
@@ -32,20 +55,24 @@ jobs:
 
       - name: Clone solarus-android (dev) with submodules
         run: |
-          git clone --recurse-submodules -b dev https://gitlab.com/solarus-games/solarus-android.git solarus-android
+          git clone --recurse-submodules --depth=1 --jobs 8 -b dev https://gitlab.com/solarus-games/solarus-android.git solarus-android
 
       - name: Apply Simplified Chinese localization patches
         run: |
           cd solarus-android
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
+          git config [invalid URL] "actions@github.com"
+          git config [invalid URL] "GitHub Actions"
           git am ../patches/0001-*.patch ../patches/0002-*.patch
 
       - name: Build Debug APK
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          NDK_CCACHE: ccache
         run: |
           cd solarus-android
           chmod +x gradlew
-          ./gradlew :cmake_build:assembleDebug :app:assembleDebug
+          ./gradlew :cmake_build:assembleDebug :app:assembleDebug --parallel --build-cache --max-workers=$(nproc)
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
