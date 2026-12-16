@@ -43,7 +43,7 @@ jobs:
       - name: Build Solarus Launcher (Linux)
         run: |
           cd solarus/launcher
-          cmake --preset linux
+          cmake --preset linux -DCMAKE_CXX_FLAGS="-include QCoreApplication -Wno-error"
           cmake --build --preset linux
 
       - name: Package Linux tar.gz
@@ -77,7 +77,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          brew install cmake ninja sdl2 sdl2_image sdl2_ttf luajit lua@5.1 libvorbis libmodplug physfs glm openal-soft qt@6
+          brew install cmake ninja sdl2 sdl2_image sdl2_ttf luajit libvorbis libmodplug physfs glm openal-soft qt@6
 
       - name: Clone solarus v2.1.4 and apply patch
         run: |
@@ -90,7 +90,7 @@ jobs:
       - name: Build & Package Solarus Launcher (macOS DMG)
         run: |
           cd solarus/launcher
-          cmake --preset macos -DSOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED=OFF
+          cmake --preset macos -DSOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED=OFF -DCMAKE_CXX_FLAGS="-include QCoreApplication -Wno-error"
           cmake --build --preset macos
           cpack --preset macos
 
