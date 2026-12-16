@@ -43,7 +43,8 @@ jobs:
       - name: Build Solarus Launcher (Linux)
         run: |
           cd solarus/launcher
-          cmake --preset linux -DCMAKE_CXX_FLAGS="-include QCoreApplication -Wno-error"
+          cmake --preset linux -DCMAKE_CXX_FLAGS="-Wno-error"
+          python3 -c 'p="build/_deps/qlementine-src/lib/src/style/eventFilters/MenuEventFilter.hpp"; open(p,"w").write("#include <QCoreApplication>\n"+open(p).read())'
           cmake --build --preset linux
 
       - name: Package Linux tar.gz
@@ -90,7 +91,8 @@ jobs:
       - name: Build & Package Solarus Launcher (macOS DMG)
         run: |
           cd solarus/launcher
-          cmake --preset macos -DSOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED=OFF -DCMAKE_CXX_FLAGS="-include QCoreApplication -Wno-error"
+          cmake --preset macos -DSOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED=OFF -DCMAKE_CXX_FLAGS="-Wno-error"
+          python3 -c 'p="build/_deps/qlementine-src/lib/src/style/eventFilters/MenuEventFilter.hpp"; open(p,"w").write("#include <QCoreApplication>\n"+open(p).read())'
           cmake --build --preset macos
           cpack --preset macos
 
