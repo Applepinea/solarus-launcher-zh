@@ -1,0 +1,63 @@
+name: Build Solarus Launcher (zh-CN) Linux
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    container:
+      image: registry.gitlab.com/solarus-games/solarus-devops/linux-build-env:20250217
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Clone solarus v2.1.4 and apply patch
+        run: |
+          git clone --depth=1 -b v2.1.4 https://gitlab.com/solarus-games/solarus.git solarus
+          cd solarus
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git am ../desktop/patches/0001-*.patch
+
+      - name: Build Solarus Launcher (Linux)
+        run: |
+          cd solarus/launcher
+          GEN_ARG=""
+          if command -v ninja >/dev/null 2>&1; then GEN_ARG="-G Ninja"; fi
+          cmake -B build $GEN_ARG -DSOLARUS_FETCHCONTENT=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target solarus-launcher -j"$(nproc)"
+
+      - name: Package Linux tar.gz
+        run: |
+          mkdir -p dist/solarus-launcher-v2.1.4-linux-x64
+          cp solarus/launcher/build/solarus-launcher dist/solarus-launcher-v2.1.4-linux-x64/
+          if [ -f solarus/launcher/build/_deps/solarus-build/solarus-run ]; then
+            cp solarus/launcher/build/_deps/solarus-build/solarus-run dist/solarus-launcher-v2.1.4-linux-x64/
+          fi
+          tar -czvf solarus-launcher-v2.1.4-linux-x64.tar.gz -C dist solarus-launcher-v2.1.4-linux-x64
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-v2.1.4-linux-x64
+          path: solarus-launcher-v2.1.4-linux-x64.tar.gz
+
+      - name: Publish Linux build to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
+          files: solarus-launcher-v2.1.4-linux-x64.tar.gz
+          make_latest: true
