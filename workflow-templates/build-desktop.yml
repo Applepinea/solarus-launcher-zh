@@ -84,6 +84,41 @@ jobs:
           files: solarus-launcher-v2.1.4-zh_CN-linux-x64.tar.gz
           make_latest: true
 
+  repack-windows:
+    needs: prepare-qm
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled QM
+        uses: actions/download-artifact@v4
+        with:
+          name: solarus-launcher-zh-cn-qm
+
+      - name: Download, patch, and repackage Windows ZIP
+        run: |
+          curl -fsSL "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-windows-x64.zip" -o win.zip
+          mkdir -p win_root
+          unzip -q win.zip -d win_root
+          EXE_PATH=$(find win_root -name "solarus-launcher.exe" | head -n 1)
+          python3 desktop/scripts/patch_launcher_qm.py "$EXE_PATH" solarus-launcher_zh_CN.qm
+          (cd win_root && zip -qr ../solarus-launcher-v2.1.4-zh_CN-windows-x64.zip .)
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-launcher-v2.1.4-zh_CN-windows-x64
+          path: solarus-launcher-v2.1.4-zh_CN-windows-x64.zip
+
+      - name: Publish Windows package to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.4-zh' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Solarus v2.1.4 简体中文版' }}
+          files: solarus-launcher-v2.1.4-zh_CN-windows-x64.zip
+          make_latest: true
+
   repack-macos:
     needs: prepare-qm
     runs-on: macos-latest
