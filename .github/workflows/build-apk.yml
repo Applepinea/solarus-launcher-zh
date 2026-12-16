@@ -1,0 +1,55 @@
+name: Build Solarus Android (zh-CN) APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Clone solarus-android (dev) with submodules
+        run: |
+          git clone --recurse-submodules -b dev https://gitlab.com/solarus-games/solarus-android.git solarus-android
+
+      - name: Apply Simplified Chinese localization patches
+        run: |
+          cd solarus-android
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git am ../patches/0001-*.patch ../patches/0002-*.patch
+
+      - name: Build Debug APK
+        run: |
+          cd solarus-android
+          chmod +x gradlew
+          ./gradlew :cmake_build:assembleDebug :app:assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarus-android-zh-debug-apk
+          path: solarus-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
