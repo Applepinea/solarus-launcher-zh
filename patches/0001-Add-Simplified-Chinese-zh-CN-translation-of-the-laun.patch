@@ -1,0 +1,186 @@
+From 0b97cf67e70c4f5155663528061c614e00e42430 Mon Sep 17 00:00:00 2001
+From: NintendoSteam <applebananacamera@gmail.com>
+Date: Tue, 15 Dec 2026 17:25:34 +0000
+Subject: [PATCH 1/2] Add Simplified Chinese (zh-CN) translation of the
+ launcher UI
+
+---
+ app/src/main/res/values-zh-rCN/strings.xml | 167 +++++++++++++++++++++
+ 1 file changed, 167 insertions(+)
+ create mode 100644 app/src/main/res/values-zh-rCN/strings.xml
+
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+new file mode 100644
+index 0000000..67d5731
+--- /dev/null
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -0,0 +1,167 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="about">关于</string>
++    <string name="quests">游戏管理</string>
++    <string name="quest_icon_description">游戏图标</string>
++    <string name="quest_title">游戏名称</string>
++    <string name="quest_logo_description">游戏标志</string>
++    <string name="quest_icon">游戏图标</string>
++    <string name="quest_author">游戏作者</string>
++    <string name="play_quest">开始游戏</string>
++    <string name="quit_quest">退出游戏</string>
++    <string name="resume_quest">继续游戏</string>
++    <string name="release_date">发布日期</string>
++    <string name="version">版本</string>
++    <string name="format">格式</string>
++    <string name="now_playing">正在玩</string>
++    <string name="wait">请稍候…</string>
++    <string name="no_internet">请先连接网络。</string>
++
++    <!--Preferences-->
++    <string name="add_joypad_layout">新建手柄布局</string>
++    <string name="default_layout">默认</string>
++    <string name="layouts">布局</string>
++    <string name="set_as_default">设为默认</string>
++    <string name="edit_name">重命名</string>
++    <string name="edit_layout">编辑布局</string>
++    <string name="delete">删除</string>
++
++    <string name="preferences_audio">声音</string>
++    <string name="preferences_virtual_gamepad">虚拟手柄</string>
++    <string name="preferences_quests_path">游戏搜索路径</string>
++    <string name="preferences_force_landscape">强制横屏</string>
++    <string name="preferences_ignore_size">不自动调整大小</string>
++    <string name="preferences_opacity">不透明度</string>
++    <string name="preferences_layout_size">手柄大小</string>
++    <string name="preferences_vibrate">按键振动</string>
++    <string name="preferences_dpad_vibrate">方向键滑动振动</string>
++
++    <string name="preferences_cat_general">常规</string>
++    <string name="preferences_cat_gameplay">游戏运行</string>
++    <string name="preferences_quests_path_sum">存放游戏的文件夹</string>
++    <string name="preferences_audio_sum">播放游戏声音（重启应用后生效）</string>
++    <string name="preferences_force_landscape_sum">忽略屏幕旋转，始终横屏显示</string>
++    <string name="preferences_cat_joypad">手柄</string>
++    <string name="preferences_virtual_gamepad_sum">在游戏画面上叠加显示虚拟手柄</string>
++    <string name="preferences_ignore_size_sum">不根据屏幕尺寸自动缩放手柄</string>
++    <string name="preferences_opacity_sum">虚拟手柄的不透明度</string>
++    <string name="preferences_layout_size_sum">手柄显示大小（百分比）</string>
++    <string name="preferences_vibrate_sum">按下按钮时振动</string>
++    <string name="preferences_dpad_vibrate_sum">手指在方向键上滑向另一个方向时振动</string>
++    <string name="preferences_layouts">布局</string>
++    <string name="preferences_layouts_sum">虚拟手柄的按钮布局</string>
++
++    <!--ButtonMapping Activity-->
++    <string name="add_a_button">添加按钮</string>
++    <string name="reset_button_mapping">重置按键映射</string>
++    <string name="exit_without_saving">不保存并退出</string>
++    <string name="save_and_quit">保存并退出</string>
++    <string name="add_shortcut">添加快捷方式</string>
++    <string name="modify_button">修改按钮</string>
++    <string name="change_button_key">更改对应按键</string>
++    <string name="remove_button">移除</string>
++    <string name="error_dialog">错误</string>
++    <string name="browse">浏览…</string>
++    <string name="chose_quest_folder_title">选择游戏文件夹</string>
++    <string name="chose_quest_folder_message">应用会扫描这个文件夹，查找其中的 Solarus 游戏。</string>
++    <string name="change_quest_directory">更改游戏目录</string>
++    <string name="change_directory">更改目录</string>
++    <string name="no_quests_found_title">没有找到游戏</string>
++    <string name="no_quests_found">这台设备上还没有找到 Solarus 游戏。</string>
++    <string name="download_or_choose">可以先下载几个，或者换一个目录。</string>
++    <string name="home">首页</string>
++    <string name="games">游戏</string>
++    <string name="shop">商店</string>
++    <string name="settings">设置</string>
++    <string name="solarus">SOLARUS</string>
++    <string name="recent_games">最近玩过的游戏</string>
++    <string name="latest_news">最新动态</string>
++    <string name="currently_playing">正在玩</string>
++    <string name="playing">游玩中</string>
++    <string name="location">位置</string>
++    <string name="updates">更新</string>
++    <string name="preferences_auto_updates">自动检查更新</string>
++    <string name="preferences_auto_updates_sum">自动检查游戏是否有新版本</string>
++    <string name="preferences_auto_update_freq">检查频率</string>
++    <string name="preferences_auto_update_freq_sum">多久检查一次更新</string>
++    <string name="gamepad">手柄</string>
++    <string name="appearance">外观</string>
++    <string name="quest_management">管理这台设备上的游戏。</string>
++    <string name="about_sum">关于这款应用。</string>
++    <string name="gamepad_sum">虚拟手柄的显示与外观。</string>
++    <string name="gameplay_sum">运行游戏时的通用设置。</string>
++    <string name="view_website">访问官网</string>
++    <string name="view_website_sum">Solarus 官方网站</string>
++    <string name="report_bug_sum">帮助我们改进这款应用。</string>
++    <string name="report_bug">报告问题</string>
++    <string name="source_code">源代码</string>
++    <string name="source_code_sum">查看这款应用的源代码。</string>
++    <string name="change_log">更新日志</string>
++    <string name="see_changes">查看最近的更新内容。</string>
++    <string name="solarus_description">Solarus 的游戏启动器和游戏库。Solarus 是一款自由开源的 2D 游戏引擎。</string>
++    <string name="solarus_copyright">© 2006–2026 Solarus Labs.</string>
++    <string name="solarus_launcher_icon_description">Solarus 启动器图标</string>
++    <string name="program_license">本程序采用 GNU 通用公共许可证第 3 版（GPLv3）授权。</string>
++    <string name="asset_license">附带的素材采用 CC-BY-SA 4.0 许可协议。</string>
++    <string name="restore_default_settings">恢复默认设置</string>
++    <string name="column_view">列表视图</string>
++    <string name="grid_wiew">卡片视图</string>
++    <string name="sort_descending">降序排列</string>
++    <string name="sort_ascending">升序排列</string>
++    <string name="search">搜索…</string>
++    <string name="update">更新</string>
++    <string name="remove">移除</string>
++    <string name="developer">开发者</string>
++    <string name="latest_update_date">最后更新</string>
++    <string name="license">许可协议</string>
++    <string name="age_rating">年龄分级</string>
++    <string name="languages">语言</string>
++    <string name="controls">操作方式</string>
++    <string name="genre">类型</string>
++    <string name="website">网站</string>
++    <string name="platforms">平台</string>
++    <string name="link">链接</string>
++    <string name="rating_all">所有年龄</string>
++    <string name="news_error">无法获取最新动态。</string>
++    <string name="games_error">无法获取游戏列表。</string>
++    <string name="game_download_error">%s 下载失败。</string>
++    <string name="data">游戏数据</string>
++    <string name="delete_download_quests">删除已下载的游戏</string>
++    <string name="delete_download_quests_sum">删除所有从商店下载的游戏。</string>
++    <string name="no_update_date">暂无更新</string>
++    <string name="no_release_date">尚未发布</string>
++    <string name="download">下载</string>
++    <string name="try_again">重试</string>
++    <string name="update_available">有新版本可用</string>
++    <string name="shortcut_are_not_supported">当前桌面不支持添加快捷方式</string>
++    <string name="play_quests">去玩游戏</string>
++    <string name="no_recents_title">玩过 Solarus 游戏后，最近玩的游戏会显示在这里。</string>
++    <string name="recent_games_error">无法获取最近玩过的游戏。</string>
++    <string name="browse_store">去商店看看</string>
++    <string name="folder_path">文件夹路径</string>
++    <string name="valid_path">路径有效。</string>
++    <string name="path_does_not_exist">该文件夹不存在，将自动创建。</string>
++    <string name="invalid_path">路径无效</string>
++    <string name="import_quest">导入游戏</string>
++
++    <!-- Download Specifics -->
++    <string name="dl_dialog">正在下载游戏，请稍候…</string>
++    <string name="dl_notif_channel">游戏下载</string>
++
++    <!-- Import Specifics -->
++    <string name="im_dialog">正在导入游戏，请稍候…</string>
++    <string name="im_notif_channel">游戏导入</string>
++    <string name="im_error">请选择有效的游戏文件（.solarus 或 .zip）。</string>
++
++    <!-- Notif Specifics -->
++    <string name="notif_dl_title">正在安装 %1$s v%2$s</string>
++    <string name="notif_dl_complete_title">已安装 %1$s v%2$s</string>
++    <string name="notif_dl_text">正在下载游戏…（%d%%）</string>
++    <string name="notif_dl_prepare_text">正在准备下载…</string>
++    <string name="notif_im_title">正在导入 %1$s</string>
++    <string name="notif_im_complete_title">已导入 %1$s v%2$s</string>
++    <string name="notif_im_text">正在导入游戏…（%d%%）</string>
++    <string name="notif_im_prepare_text">正在准备导入…</string>
++    <string name="notif_installation_complete_text">点按即可开始游玩。</string>
++
++</resources>
+-- 
+2.43.0

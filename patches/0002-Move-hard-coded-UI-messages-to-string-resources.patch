@@ -1,0 +1,162 @@
+From f56006cca8f7c295c100609f2a7d65a91439eec0 Mon Sep 17 00:00:00 2001
+From: NintendoSteam <applebananacamera@gmail.com>
+Date: Tue, 15 Dec 2026 17:49:52 +0000
+Subject: [PATCH 2/2] Move hard-coded UI messages to string resources
+
+The "another quest is running" dialog, the notification permission toast,
+the shop loading error and the unsupported API toast were hard-coded in
+English, so they could not be translated. Add them to strings.xml with
+English, French, Spanish and Simplified Chinese texts, and use the system
+OK/Cancel strings in the dialog.
+---
+ .../main/java/org/solarus_games/solarus/MainActivity.kt   | 2 +-
+ .../java/org/solarus_games/solarus/quest/QuestManager.kt  | 8 ++++----
+ .../java/org/solarus_games/solarus/shop/ShopFragment.kt   | 2 +-
+ .../main/java/org/solarus_games/solarus/utils/UiHelper.kt | 3 ++-
+ app/src/main/res/values-es/strings.xml                    | 8 ++++++++
+ app/src/main/res/values-fr/strings.xml                    | 8 ++++++++
+ app/src/main/res/values-zh-rCN/strings.xml                | 7 +++++++
+ app/src/main/res/values/strings.xml                       | 7 +++++++
+ 8 files changed, 38 insertions(+), 7 deletions(-)
+
+diff --git a/app/src/main/java/org/solarus_games/solarus/MainActivity.kt b/app/src/main/java/org/solarus_games/solarus/MainActivity.kt
+index bc2b31b..19f2b29 100644
+--- a/app/src/main/java/org/solarus_games/solarus/MainActivity.kt
++++ b/app/src/main/java/org/solarus_games/solarus/MainActivity.kt
+@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
+                 if (grantResults.isEmpty() || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                     Toast.makeText(
+                         baseContext,
+-                        "The app was not allowed to post notifications.",
++                        getString(R.string.notifications_not_allowed),
+                         Toast.LENGTH_LONG
+                     ).show()
+                 }
+diff --git a/app/src/main/java/org/solarus_games/solarus/quest/QuestManager.kt b/app/src/main/java/org/solarus_games/solarus/quest/QuestManager.kt
+index 81eb00c..36ee90b 100644
+--- a/app/src/main/java/org/solarus_games/solarus/quest/QuestManager.kt
++++ b/app/src/main/java/org/solarus_games/solarus/quest/QuestManager.kt
+@@ -151,17 +151,17 @@ open class QuestManager @Inject constructor(
+     fun questLaunchRequest(context: Context, quest: Quest) {
+         if (mustExitBeforeLaunch(quest)) {
+             val alertDialog = AlertDialog.Builder(context).create()
+-            alertDialog.setTitle("Another quest is running")
+-            alertDialog.setMessage("Quit current quest?")
++            alertDialog.setTitle(context.getString(R.string.another_quest_running_title))
++            alertDialog.setMessage(context.getString(R.string.another_quest_running_message))
+             alertDialog.setButton(
+-                AlertDialog.BUTTON_NEGATIVE, "OK"
++                AlertDialog.BUTTON_NEGATIVE, context.getString(android.R.string.ok)
+             ) { dialog, _ ->
+                 finishCurrentEngine()
+                 launchQuest(context, quest)
+                 dialog.dismiss()
+             }
+             alertDialog.setButton(
+-                AlertDialog.BUTTON_POSITIVE, "Cancel"
++                AlertDialog.BUTTON_POSITIVE, context.getString(android.R.string.cancel)
+             ) { _, _ ->
+                 //Do nothing...
+             }
+diff --git a/app/src/main/java/org/solarus_games/solarus/shop/ShopFragment.kt b/app/src/main/java/org/solarus_games/solarus/shop/ShopFragment.kt
+index 3f3ed55..7a9eb43 100644
+--- a/app/src/main/java/org/solarus_games/solarus/shop/ShopFragment.kt
++++ b/app/src/main/java/org/solarus_games/solarus/shop/ShopFragment.kt
+@@ -87,7 +87,7 @@ class ShopFragment : BaseQuestListFragment<Game>() {
+ 
+                     else -> {
+                         Center(Modifier.fillMaxSize()) {
+-                            Text("Error loading shop")
++                            Text(stringResource(R.string.shop_error))
+                         }
+                     }
+                 }
+diff --git a/app/src/main/java/org/solarus_games/solarus/utils/UiHelper.kt b/app/src/main/java/org/solarus_games/solarus/utils/UiHelper.kt
+index 36ead5b..b320606 100644
+--- a/app/src/main/java/org/solarus_games/solarus/utils/UiHelper.kt
++++ b/app/src/main/java/org/solarus_games/solarus/utils/UiHelper.kt
+@@ -41,6 +41,7 @@ import kotlinx.coroutines.channels.awaitClose
+ import kotlinx.coroutines.flow.buffer
+ import kotlinx.coroutines.flow.callbackFlow
+ import java.util.concurrent.TimeUnit
++import org.solarus_games.solarus.R
+ 
+ inline fun <reified T : Parcelable> Intent.parcelable(key: String): T? = when {
+     Build.VERSION.SDK_INT >= 33 -> getParcelableExtra(key, T::class.java)
+@@ -126,7 +127,7 @@ fun getUIPainter(): Paint? {
+ }
+ 
+ fun showWrongAPIVersion(context: Context?) {
+-    Toast.makeText(context, "Not avaible on this API", Toast.LENGTH_SHORT).show()
++    Toast.makeText(context, R.string.not_available_on_this_api, Toast.LENGTH_SHORT).show()
+ }
+ 
+ fun Context.getSupportFragmentManager(): FragmentManager? {
+diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
+index 5311330..f40cdea 100644
+--- a/app/src/main/res/values-es/strings.xml
++++ b/app/src/main/res/values-es/strings.xml
+@@ -151,4 +151,12 @@
+     <string name="notif_im_title">Importando %1$s</string>
+     <string name="notif_im_complete_title">Importado %1$s v%2$s !</string>
+     <string name="notif_im_text">Importando juego… (%d%%)</string>
++
++    <!-- Messages formerly hard-coded in the source -->
++    <string name="another_quest_running_title">Ya hay otra aventura en curso</string>
++    <string name="another_quest_running_message">¿Salir de la aventura actual?</string>
++    <string name="notifications_not_allowed">La aplicación no tiene permiso para mostrar notificaciones.</string>
++    <string name="shop_error">Error al cargar la tienda</string>
++    <string name="not_available_on_this_api">No disponible en esta versión de Android</string>
++
+ </resources>
+diff --git a/app/src/main/res/values-fr/strings.xml b/app/src/main/res/values-fr/strings.xml
+index 474160e..5264fe0 100644
+--- a/app/src/main/res/values-fr/strings.xml
++++ b/app/src/main/res/values-fr/strings.xml
+@@ -151,4 +151,12 @@
+     <string name="notif_im_title">Importation de %1$s</string>
+     <string name="notif_im_complete_title">Importation de %1$s v%2$s terminée !</string>
+     <string name="notif_im_text">Importation du jeu… (%d%%)</string>
++
++    <!-- Messages formerly hard-coded in the source -->
++    <string name="another_quest_running_title">Une autre quête est en cours</string>
++    <string name="another_quest_running_message">Quitter la quête en cours ?</string>
++    <string name="notifications_not_allowed">L\'application n\'a pas été autorisée à afficher des notifications.</string>
++    <string name="shop_error">Erreur lors du chargement de la boutique</string>
++    <string name="not_available_on_this_api">Non disponible sur cette version d\'Android</string>
++
+ </resources>
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 67d5731..815ecee 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -164,4 +164,11 @@
+     <string name="notif_im_prepare_text">正在准备导入…</string>
+     <string name="notif_installation_complete_text">点按即可开始游玩。</string>
+ 
++    <!-- Messages formerly hard-coded in the source -->
++    <string name="another_quest_running_title">已有游戏正在运行</string>
++    <string name="another_quest_running_message">要退出当前游戏吗？</string>
++    <string name="notifications_not_allowed">应用没有获得发送通知的权限。</string>
++    <string name="shop_error">商店加载失败</string>
++    <string name="not_available_on_this_api">当前 Android 版本不支持此功能</string>
++
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 04c563e..b8c7f67 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -164,4 +164,11 @@
+     <string name="notif_im_prepare_text">Preparing import…</string>
+     <string name="notif_installation_complete_text">Click here to play it.</string>
+ 
++    <!-- Messages formerly hard-coded in the source -->
++    <string name="another_quest_running_title">Another quest is running</string>
++    <string name="another_quest_running_message">Quit current quest?</string>
++    <string name="notifications_not_allowed">The app was not allowed to post notifications.</string>
++    <string name="shop_error">Error loading shop</string>
++    <string name="not_available_on_this_api">Not available on this Android version</string>
++
+ </resources>
+-- 
+2.43.0
