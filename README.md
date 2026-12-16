@@ -1,6 +1,6 @@
 # solarus-launcher-zh
 
-Solarus 简体中文汉化版发布仓库，提供 **Android** 与 **Windows** 双端安装包与补丁。
+Solarus 简体中文汉化版发布仓库，提供 **Android**、**Windows**、**Linux** 与 **macOS** 多平台安装包与汉化补丁。
 
 ## 下载使用
 
@@ -8,6 +8,8 @@ Solarus 简体中文汉化版发布仓库，提供 **Android** 与 **Windows** �
 
 - **Android**：下载 `.apk` 文件直接安装（基于官方 [`solarus-android`](https://gitlab.com/solarus-games/solarus-android) `dev` 分支自动构建）。
 - **Windows**：下载 `solarus-v2.1.4-zh_CN-patch.zip`，解压后覆盖到官方原版 `solarus-v2.1.4-windows-x64` 根目录即可（内含启动器与编辑器重校汉化及字体优化脚本）。
+- **Linux**：下载对应版本的 Linux 安装包或翻译补丁（基于官方 [`solarus`](https://gitlab.com/solarus-games/solarus) 源码）。
+- **macOS**：下载对应版本的 macOS 安装包（DMG）或翻译补丁（基于官方 [`solarus`](https://gitlab.com/solarus-games/solarus) 源码）。
 
 ## 仓库内容
 
